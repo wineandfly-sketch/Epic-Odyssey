@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Epic Odyssey 2025</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b2a6b">
+  <link rel="apple-touch-icon" href="icons/app-192.png">
+  <style>
+    :root{
+      --bg:#f4f7ff;
+      --card:#ffffff;
+      --text:#0b2a6b;
+      --muted:#4b587a;
+      --accent:#1f60ff;
+      --ok:#1aa36b;
+      --warn:#b07d2b;
+      --border:#d9e2ff;
+    }
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Apple Color Emoji, Noto Color Emoji, sans-serif;}
+    header{position:sticky;top:0;background:linear-gradient(180deg,#0b2a6b,#1846a4);color:#fff;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.14);z-index:3}
+    header .brand{display:flex;align-items:center;gap:10px}
+    header img{width:28px;height:28px;border-radius:6px}
+    header h1{margin:0;font-size:18px;letter-spacing:.3px;font-weight:800}
+    header .sub{opacity:.9;font-size:12px;margin-top:2px}
+    main{padding:16px;max-width:860px;margin:0 auto}
+    .card{background:var(--card);border-radius:16px;box-shadow:0 6px 18px rgba(11,42,107,.08);padding:14px 14px;margin:12px 0;border:1px solid var(--border)}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .col{display:flex;flex-direction:column;gap:8px}
+    button,.btn{appearance:none;border:0;border-radius:12px;padding:10px 14px;background:#eef3ff;color:var(--text);font-weight:700}
+    button.primary{background:var(--accent);color:white}
+    button.ok{background:var(--ok);color:white}
+    button.warn{background:var(--warn);color:white}
+    input[type="text"], select{flex:1;padding:10px 12px;border-radius:10px;border:1px solid #cfd8ff;background:white}
+    .task{display:flex;gap:10px;align-items:flex-start}
+    .task input[type="checkbox"]{margin-top:6px;transform:scale(1.25)}
+    .task .meta{font-size:12px;color:var(--muted)}
+    .thumb{display:inline-block;width:64px;height:64px;border-radius:10px;background:#eef;object-fit:cover;border:1px solid #ccd;margin-top:6px}
+    .pill{display:inline-block;font-size:12px;padding:4px 8px;border-radius:999px;background:#eef3ff;margin-right:6px;color:#274}
+    details summary{cursor:pointer;font-weight:800}
+    .hint{font-size:12px;color:#567;margin-top:6px}
+    footer{height:60px}
+    .title{font-weight:800;font-size:14px}
+    .grid{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+    .toolbar{position:sticky;bottom:0;display:flex;gap:8px;background:rgba(244,247,255,.9);backdrop-filter:blur(6px);padding:10px;border-top:1px solid #e5ecff}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px; word-break:break-all}
+    .score{font-weight:800}
+    .badge{background:#102a6b;color:#fff;border-radius:999px;padding:4px 10px;font-size:12px}
+    .group{font-size:12px;color:var(--muted)}
+    .team{font-size:20px;font-weight:900}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icons/app-192.png" alt="Epic Odyssey">
+      <div>
+        <h1>Epic Odyssey 2025</h1>
+        <div class="sub">Family Scavenger Hunts • Cruise Edition</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="row">
+        <select id="templateSelect" onchange="loadTemplate(this.value)">
+          <option value="athens" selected>🇬🇷 Athens</option>
+          <option value="mykonos">🇬🇷 Mykonos</option>
+          <option value="ephesus">🇹🇷 Ephesus, Türkiye</option>
+          <option value="santorini">🇬🇷 Santorini</option>
+          <option value="ship">🚢 Cruise Ship (At Sea)</option>
+          <option value="sicily">🇮🇹 Sicily</option>
+          <option value="naples">🇮🇹 Naples</option>
+        </select>
+        <input id="huntTitle" type="text" placeholder="Hunt title" value="Epic Odyssey 2025 – Athens">
+        <input id="teamName" class="team" type="text" placeholder="Your Team Name (big & prominent)" value="">
+      </div>
+      <div class="group">👥 Epic Odyssey 2025 Group</div>
+      <div class="hint">Tip: Install on iPhone via Safari → Share → Add to Home Screen. Works offline.</div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <input id="newTask" type="text" placeholder="Add a task (e.g., 'Athens — Photo of Parthenon')">
+        <button onclick="addTask()">Add</button>
+        <button class="primary" onclick="resetToCurrentTemplate()">Load Selected Template</button>
+      </div>
+      <div id="tasks"></div>
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        <div><span class="badge">Score</span> <span id="score" class="score">0</span></div>
+        <div class="hint">Score = number of tasks completed</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Share / Import</summary>
+        <div class="row" style="margin-top:8px">
+          <button onclick="copyShareCode()">Copy Share Code</button>
+          <button onclick="shareLink()">Share via System Share</button>
+          <button class="warn" onclick="clearAll()">Clear All</button>
+        </div>
+        <div class="hint">Share code contains title, tasks, photos, geotags, and checkmarks. Friends paste it to import.</div>
+        <div class="row" style="margin-top:8px">
+          <input id="importCode" type="text" placeholder="Paste share code here to import">
+          <button onclick="importFromCode()">Import</button>
+        </div>
+        <div id="sharePreview" class="mono"></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Realtime Leaderboard (optional)</summary>
+        <div class="col">
+          <div class="hint">Default Room Code: <b>EPIC-ODYSSEY-2025</b>. Add Firebase keys later to enable live sync.</div>
+          <div class="row">
+            <input id="roomCode" type="text" value="EPIC-ODYSSEY-2025">
+            <button onclick="connectRealtime()">Connect</button>
+          </div>
+          <div id="leaderboard"></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>How to use</summary>
+        <ul>
+          <li>Select a port template and tap <b>Load Selected Template</b>.</li>
+          <li>Enter your <b>Team Name</b> (big & prominent). Group name is prefilled below.</li>
+          <li>Tap <b>📷</b> to attach a photo; <b>📍</b> to geotag.</li>
+          <li>Check tasks to score points. Auto-saves on device.</li>
+          <li>Share via code or link. Import to join the same hunt.</li>
+          <li>Optional: Use the Room Code to enable live scores when Firebase is added.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <div class="toolbar">
+    <button onclick="save()" class="ok">Save</button>
+    <button onclick="exportJSON()">Export JSON</button>
+    <button onclick="importJSON()">Import JSON</button>
+    <a id="downloadLink" class="btn" download="epic_odyssey_ports.json">Download</a>
+  </div>
+
+  <footer></footer>
+
+  <input id="fileInput" type="file" accept="image/*" capture="environment" style="display:none" />
+
+  <script>
+    const storeKey = 'epic-odyssey-ports-v1';
+    let state = { title:'Epic Odyssey 2025 – Athens', team:'', tasks:[], template:'athens', room:'EPIC-ODYSSEY-2025' };
+    let photoTargetId = null;
+
+    // === Templates ===
+    const templates = {
+      athens: [
+        'Athens — Family photo with the Parthenon',
+        'Athens — Buy and taste a Koulouri (sesame bread ring)',
+        'Athens — Try barrel-aged feta cheese at a market',
+        'Athens — Find street art in Plaka (photo)',
+        'Athens — Spot the Temple of Hephaestus from Ancient Agora',
+        'Greek order: “Énan ellinikó metrio parakaló” (One medium Greek coffee, please)',
+        'Greek order: Dolmades (Dol-MAH-thes)',
+        'Puzzle: Who was Athens’ ancient patron goddess? Find a clue',
+        'Ask a local: Where is the Kingdom Hall?',
+        'Meet the friends at a witnessing cart'
+      ],
+      mykonos: [
+        'Mykonos — Selfie by the windmills',
+        'Mykonos — Spot a Pelican in town',
+        'Mykonos — Explore Chora’s alleys without a map',
+        'Greek order: Loukoumades (Loo-koo-MAH-thes)',
+        'Greek order: Assyrtiko white wine (A-seer-tee-ko)',
+        'Greek phrase: “Tha íthela loukoumades parakaló” (I’d like loukoumades, please)',
+        'Puzzle: Find a blue-and-white house with a unique door number',
+        'Ask: Best place for mussels? (Poio eínai to kalýtero meros gia mýdia?)',
+        'Little Venice — Sunset photo',
+        'Meet the friends at a witnessing cart'
+      ],
+      ephesus: [
+        'Ephesus — Photo of the Library of Celsus',
+        'Puzzle: What is Ephesus’ ancient Greek name? (check plaques)',
+        'Turkish phrase: “Merhaba” (Hello)',
+        'Turkish order: Türk kahvesi (TURK KAH-veh-see)',
+        'Treat: Lokum (Turkish delight) (Lo-KOOM)',
+        'Ephesus — Find the carved game board on Marble Road',
+        'Ask: “Jehovanın Şahitleri İbadet Salonu nerede?” (Where is the Kingdom Hall?)',
+        'Ephesus amphitheater — Panoramic photo from top tier',
+        'Meet the friends at a witnessing cart'
+      ],
+      santorini: [
+        'Santorini — Sunset photo in Oia with blue domes',
+        'Greek order: Santorini Assyrtiko wine (A-seer-tee-ko)',
+        'Greek order: Baklava (Bahk-lah-VAH)',
+        'Greek phrase: “Tha íthela baklava parakaló” (I’d like baklava, please)',
+        'Santorini — Panoramic view from Byzantine Castle ruins',
+        'Puzzle: Find Santorini’s ancient name (hint: Akrotiri)',
+        'Ask: Best sunset spot? (Poio einai to kalýtero meros gia sunset?)',
+        'Spot a volcanic rock wall in a building',
+        'Find 3 shades of blue on buildings',
+        'Meet the friends at a witnessing cart'
+      ],
+      ship: [
+        'Ship — Locate bow, stern, port & starboard signs',
+        'Order the drink of the day in the last port’s language',
+        'Flags — Identify three different national flags onboard',
+        'Ask a crew member where they’re from + say “thank you” in their language',
+        'Family sunset photo on deck',
+        'Create a mini word puzzle for another family',
+        'Find and photo a life preserver ring with the ship name',
+        'Meet the friends at a witnessing cart (at port)'
+      ],
+      sicily: [
+        'Sicily — Order Arancini (Ah-rahn-CHEE-nee)',
+        'Sicily — Eat Gelato (Jeh-LAH-toh)',
+        'Italian phrase: “Vorrei un’arancina, per favore.” (I’d like an arancina, please)',
+        'Spot an ancient Greek temple (photo)',
+        'Puzzle: Find the ancient Greek colony name of a local town',
+        'Ask: “Dov’è la Sala del Regno?” (Where is the Kingdom Hall?)',
+        'Photo with Mount Etna in the background',
+        'Try Nero d’Avola wine',
+        'Find a street with ceramic tile decorations',
+        'Meet the friends at a witnessing cart'
+      ],
+      naples: [
+        'Naples — Eat Margherita pizza where it was invented',
+        'Order Espresso (Ehs-PRESS-oh)',
+        'Italian phrase: “Vorrei un espresso, per favore.” (I’d like an espresso, please)',
+        'Visit Castel dell’Ovo or Castel Nuovo',
+        'Puzzle: Translate one Latin word from an inscription',
+        'Ask: “Qual è il miglior posto per la pizza?” (Best pizza place?)',
+        'Photo with Mount Vesuvius in the background',
+        'Spot a nativity figurine shop in the old town',
+        'Try Limoncello (Lee-mon-CHELL-oh)',
+        'Meet the friends at a witnessing cart'
+      ]
+    };
+
+    // PWA service worker
+    if('serviceWorker' in navigator){
+      window.addEventListener('load',()=>{
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+
+    function uid(){ return 't_'+Math.random().toString(36).slice(2,9); }
+
+    function recalcScore(){
+      const score = state.tasks.filter(t=>t.done).length;
+      document.getElementById('score').textContent = String(score);
+      return score;
+    }
+
+    function save(){
+      state.title = document.getElementById('huntTitle').value || 'Scavenger Hunt';
+      state.team = document.getElementById('teamName').value || '';
+      state.template = document.getElementById('templateSelect').value;
+      state.room = document.getElementById('roomCode') ? document.getElementById('roomCode').value : state.room;
+      localStorage.setItem(storeKey, JSON.stringify(state));
+      refreshSharePreview();
+      pushRealtime();
+      recalcScore();
+    }
+
+    function load(){
+      const raw = localStorage.getItem(storeKey);
+      if(raw){
+        try{ state = JSON.parse(raw); }catch(e){ console.warn(e); }
+      }
+      document.getElementById('huntTitle').value = state.title || '';
+      document.getElementById('teamName').value = state.team || '';
+      document.getElementById('templateSelect').value = state.template || 'athens';
+      if(document.getElementById('roomCode')) document.getElementById('roomCode').value = state.room || 'EPIC-ODYSSEY-2025';
+      render();
+      refreshSharePreview();
+      recalcScore();
+    }
+
+    function render(){
+      const c = document.getElementById('tasks');
+      c.innerHTML='';
+      state.tasks.forEach((t)=>{
+        const div = document.createElement('div');
+        div.className='card task';
+        div.innerHTML = `
+          <input type="checkbox" ${t.done?'checked':''} onchange="toggleDone('${t.id}', this.checked)">
+          <div style="flex:1">
+            <div class="grid">
+              <input value="${escapeHtml(t.title)}" onchange="editTitle('${t.id}', this.value)" style="border:1px solid #dfe6ff;border-radius:8px;padding:8px 10px;width:100%">
+              <div class="row">
+                <button onclick="triggerPhoto('${t.id}')">📷 Photo</button>
+                <button onclick="geotag('${t.id}')">📍 Geotag</button>
+                <button onclick="removeTask('${t.id}')" class="warn">Remove</button>
+              </div>
+            </div>
+            <div class="meta">
+              ${t.geo ? `<span class="pill">lat ${t.geo.lat.toFixed(5)}, lon ${t.geo.lon.toFixed(5)}</span>` : ''}
+              ${t.time ? `<span class="pill">${new Date(t.time).toLocaleString()}</span>` : ''}
+            </div>
+            <div>${(t.photos||[]).map(src=>`<img class='thumb' src='${src}'/>`).join('')}</div>
+          </div>
+        `;
+        c.appendChild(div);
+      });
+    }
+
+    function addTask(){
+      const el = document.getElementById('newTask');
+      const title = el.value.trim();
+      if(!title) return;
+      state.tasks.push({id: uid(), title, done:false, photos:[]});
+      el.value='';
+      save(); render();
+    }
+
+    function editTitle(id, val){
+      const t = state.tasks.find(x=>x.id===id);
+      if(t){ t.title = val; save(); }
+    }
+
+    function removeTask(id){
+      state.tasks = state.tasks.filter(x=>x.id!==id);
+      save(); render();
+    }
+
+    function toggleDone(id, val){
+      const t = state.tasks.find(x=>x.id===id);
+      if(t){ t.done = !!val; t.time = Date.now(); save(); }
+    }
+
+    document.getElementById('fileInput').addEventListener('change', (e)=>{
+      const file = e.target.files[0];
+      if(!file || !photoTargetId) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        const t = state.tasks.find(x=>x.id===photoTargetId);
+        if(t){
+          t.photos = t.photos || [];
+          t.photos.push(reader.result);
+          t.time = Date.now();
+          save(); render();
+        }
+        photoTargetId = null;
+        e.target.value='';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function triggerPhoto(id){
+      photoTargetId = id;
+      document.getElementById('fileInput').click();
+    }
+
+    function geotag(id){
+      if(!navigator.geolocation){ alert('Geolocation not supported'); return; }
+      navigator.geolocation.getCurrentPosition(pos=>{
+        const t = state.tasks.find(x=>x.id===id);
+        if(t){
+          t.geo = {lat: pos.coords.latitude, lon: pos.coords.longitude};
+          t.time = Date.now();
+          save(); render();
+        }
+      }, err=> alert('Could not get location: '+err.message), {enableHighAccuracy:true, timeout:8000, maximumAge:0});
+    }
+
+    function loadTemplate(name){
+      const titles = {
+        athens: 'Epic Odyssey 2025 – Athens',
+        mykonos: 'Epic Odyssey 2025 – Mykonos',
+        ephesus: 'Epic Odyssey 2025 – Ephesus, Türkiye',
+        santorini: 'Epic Odyssey 2025 – Santorini',
+        ship: 'Epic Odyssey 2025 – Cruise Ship',
+        sicily: 'Epic Odyssey 2025 – Sicily',
+        naples: 'Epic Odyssey 2025 – Naples',
+      };
+      document.getElementById('huntTitle').value = titles[name] || 'Epic Odyssey 2025';
+    }
+
+    function resetToCurrentTemplate(){
+      const name = document.getElementById('templateSelect').value;
+      const list = templates[name] || [];
+      state.tasks = list.map(t=>({id:uid(), title:t, done:false, photos:[]}));
+      save(); render();
+    }
+
+    // Share code (base64 JSON)
+    function makeShareCode(){
+      save();
+      const data = JSON.stringify(state);
+      return btoa(unescape(encodeURIComponent(data)));
+    }
+
+    function copyShareCode(){
+      const code = makeShareCode();
+      navigator.clipboard.writeText(code).then(()=> alert('Share code copied!'));
+      refreshSharePreview();
+    }
+
+    function importFromCode(){
+      const code = document.getElementById('importCode').value.trim();
+      if(!code){ alert('Paste a code first'); return; }
+      try{
+        const json = decodeURIComponent(escape(atob(code)));
+        state = JSON.parse(json);
+        save(); load();
+        alert('Imported!');
+      }catch(e){ alert('Invalid code'); }
+    }
+
+    async function shareLink(){
+      const code = makeShareCode();
+      const url = location.origin + location.pathname + '#'+code;
+      try{
+        if(navigator.share){
+          await navigator.share({title: state.title, text:'Join my scavenger hunt:', url});
+        }else{
+          await navigator.clipboard.writeText(url);
+          alert('Link copied: '+url);
+        }
+      }catch(e){ console.log(e); }
+    }
+
+    function exportJSON(){
+      save();
+      const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.getElementById('downloadLink');
+      a.href = url;
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    }
+
+    function importJSON(){
+      const inp = document.createElement('input');
+      inp.type='file'; inp.accept='application/json';
+      inp.onchange = (e)=>{
+        const f = e.target.files[0]; if(!f) return;
+        const r = new FileReader();
+        r.onload = ()=>{
+          try{ state = JSON.parse(r.result); save(); load(); }catch(e){ alert('Invalid JSON'); }
+        };
+        r.readAsText(f);
+      };
+      inp.click();
+    }
+
+    function refreshSharePreview(){
+      const el = document.getElementById('sharePreview');
+      const code = makeShareCode();
+      el.textContent = (location.origin + location.pathname + '#' + code);
+    }
+
+    function escapeHtml(s){
+      return s.replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    }
+
+    function clearAll(){
+      if(confirm('Clear all tasks and data?')){
+        state = {title:'Scavenger Hunt', team:'', tasks:[], template:'athens', room:'EPIC-ODYSSEY-2025'};
+        save(); load();
+      }
+    }
+
+    // --- Optional realtime (stub) ---
+    let realtimeOn = false;
+    function connectRealtime(){
+      const room = document.getElementById('roomCode').value.trim();
+      if(!room){ alert('Enter a room code'); return; }
+      realtimeOn = true;
+      alert('Connected to room "'+room+'". Add Firebase keys to enable cloud leaderboard.');
+      renderLeaderboard();
+    }
+
+    function pushRealtime(){
+      if(!realtimeOn) return;
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard(){
+      const lb = document.getElementById('leaderboard');
+      const score = recalcScore();
+      const team = (document.getElementById('teamName').value || 'My Team');
+      lb.innerHTML = `<div class="badge">Leaderboard (demo)</div>
+      <div class="card"><b>${escapeHtml(team)}</b>: ${score} pts</div>
+      <div class="hint">Add Firebase config to sync multiple teams live.</div>`;
+    }
+
+    load();
+  </script>
+</body>
+</html>
